@@ -1,5 +1,10 @@
 import { can } from '@/assembly/backend'
-import { activeConnections, disconnectConnections, isPaused } from '@/assembly/connections'
+import {
+  activeConnections,
+  disconnectAll,
+  disconnectConnections,
+  isPaused,
+} from '@/assembly/connections'
 import { useCtrlsBar } from '@/composables/use-ctrls-bar'
 import { useTooltip } from '@/composables/use-tooltip'
 import {
@@ -25,10 +30,12 @@ import {
   connectionSortDirection,
   connectionSortType,
   isClosedConnection,
+  isClosedOnlyView,
   quickFilterEnabled,
   quickFilterRegex,
   renderConnections,
   searchHiddenColumns,
+  sourceIPFilter,
 } from '@/store/connections'
 import { isConnectionCard } from '@/store/settings'
 import {
@@ -58,13 +65,29 @@ import ConnectionTabs from './ConnectionTabs.vue'
 import SourceIPFilter from './SourceIPFilter.vue'
 
 const handlerClickCloseAll = () => {
-  // 「已关闭」的连接不能参与:一来对它们下手毫无意义,二来 disconnectConnections 用
-  // 「目标条数 == 活跃连接总数」判定能否走批量端点 DELETE /connections,一旦把已关闭条目
-  // 算进目标集,「已关闭」tab 下两个数会恰好相等,于是点这颗按钮变成断开全部活跃连接。
+  // 已关闭记录不参与断开；总数必须取活跃连接，不能使用随筛选变化的列表。
   const targets = renderConnections.value.filter((conn) => !isClosedConnection(conn))
 
-  // 第二个实参的语义是「活跃连接总数」,只能用 activeConnections。connections 是随 tab
-  // 变化的列表(CLOSED 返回已关闭、ALL 返回两者拼接),拿它当总数就是上面那个错配的来源。
+  if (!targets.length) return
+
+  if (targets.length === activeConnections.value.length) {
+    disconnectConnections(targets, activeConnections.value.length)
+    return
+  }
+
+  // dae 支持按来源过滤的批量端点，其余后端继续使用自家的并发限流入口。
+  const sourceIPs = sourceIPFilter.value
+
+  if (
+    can('connectionsFilterClose') &&
+    sourceIPs?.length === 1 &&
+    !connectionFilter.value &&
+    !quickFilterEnabled.value
+  ) {
+    disconnectAll({ src: sourceIPs[0] }).catch(() => {})
+    return
+  }
+
   disconnectConnections(targets, activeConnections.value.length)
 }
 
@@ -295,6 +318,7 @@ export default defineComponent({
           {can('connectionsClose') && (
             <button
               class="btn btn-circle btn-sm"
+              disabled={isClosedOnlyView.value}
               onClick={handlerClickCloseAll}
             >
               <XMarkIcon class="h-4 w-4" />

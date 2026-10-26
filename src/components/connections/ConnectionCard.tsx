@@ -13,7 +13,12 @@ import {
 } from '@/constant'
 import { getConnectionChains, getConnectionSmartBlock } from '@/helper'
 import { notifyRequestError } from '@/helper/request-error'
-import { connectionFilter, connectionTabShow, isClosedConnection } from '@/store/connections'
+import {
+  connectionFilter,
+  connectionTabShow,
+  isClosedConnection,
+  showClosedOnly,
+} from '@/store/connections'
 import { connectionCardLines, proxyChainDirection, showFullProxyChain } from '@/store/settings'
 import type { Connection } from '@/types'
 import {
@@ -243,11 +248,10 @@ export default defineComponent<{
           />
         ),
       }
-      const isClosed =
-        connectionTabShow.value === CONNECTION_TAB_TYPE.CLOSED || isClosedConnection(conn)
-      // 淡化只能落在行上:根节点的 opacity 归 bounce-in 入场动画所有(见 composables/bouncein),
-      // 两者写在同一元素上会互相覆盖。
-      const dimmed = isClosed && connectionTabShow.value === CONNECTION_TAB_TYPE.ALL
+      const isClosed = isClosedConnection(conn)
+      // 淡化只落在行上，保留根节点 bounce-in 的入场 opacity。
+      const dimmed =
+        isClosed && connectionTabShow.value === CONNECTION_TAB_TYPE.ALL && !showClosedOnly.value
       const lines = isClosed ? linesWithoutClose.value : linesWithClose.value
 
       return (

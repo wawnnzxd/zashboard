@@ -1,3 +1,11 @@
+## 3.29.1-c.2 (2026-10-26)
+
+### Upstream integration
+
+- Merge all seven upstream commits after b83a63a through 38bf201: rule-count numeric sorting, initial same-origin backend detection, closed-connection filtering, navigation icon motion, Android status-bar inset, dae native API updates, and dependency patches.
+- Keep Desire themes, fork update endpoints, non-blocking mihomo sessions, lazy loading, frozen connection views, close-action concurrency limits, and precise virtual-table row sizing.
+- Adapt closed-only filtering to the existing frozen display layer, and use lodash-es in the new dae GeoData panel.
+
 # Changelog
 
 # Changelog

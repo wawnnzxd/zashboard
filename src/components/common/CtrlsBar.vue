@@ -1,6 +1,6 @@
 <template>
   <div
-    class="ctrls-bar overlay-glass fixed top-0 right-0 left-0 z-30"
+    class="ctrls-bar overlay-glass fixed top-0 right-0 left-0 z-30 pt-[env(safe-area-inset-top,0px)]"
     :class="[isMiddleScreen ? 'fixed' : 'sticky', { 'ctrls-bar-solid': solid }]"
     ref="ctrlsBarRef"
   >

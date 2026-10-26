@@ -141,6 +141,7 @@
               virtualRow.index % 2 === 0 && 'table-row-stripe',
               !isDragging ? 'cursor-pointer' : 'cursor-grabbing',
               connectionTabShow === CONNECTION_TAB_TYPE.ALL &&
+              !showClosedOnly &&
               isClosedConnection(rows[virtualRow.index].original)
                 ? 'opacity-60'
                 : '',
@@ -249,7 +250,9 @@ import {
   connectionFilter,
   connectionTabShow,
   isClosedConnection,
+  isClosedOnlyView,
   renderConnections,
+  showClosedOnly,
 } from '@/store/connections'
 import {
   connectionTableColumns,
@@ -620,11 +623,7 @@ const columnVisibility = computed(() => {
     ...Object.fromEntries(Object.values(CONNECTIONS_TABLE_ACCESSOR_KEY).map((key) => [key, false])),
     ...Object.fromEntries(
       connectionTableColumns.value
-        .filter(
-          (key) =>
-            key !== CONNECTIONS_TABLE_ACCESSOR_KEY.Close ||
-            connectionTabShow.value !== CONNECTION_TAB_TYPE.CLOSED,
-        )
+        .filter((key) => key !== CONNECTIONS_TABLE_ACCESSOR_KEY.Close || !isClosedOnlyView.value)
         .map((key) => [key, true]),
     ),
   }

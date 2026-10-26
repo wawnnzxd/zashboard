@@ -36,6 +36,10 @@ import {
 } from './settings'
 
 export const connectionTabShow = ref(CONNECTION_TAB_TYPE.ACTIVE)
+export const showClosedOnly = useStorage<boolean>('config/connection-show-closed-only', false)
+export const isClosedOnlyView = computed(
+  () => connectionTabShow.value === CONNECTION_TAB_TYPE.ALL && showClosedOnly.value,
+)
 export const connectionSortType = useStorage<SORT_TYPE>(
   'config/connection-sort-type',
   SORT_TYPE.HOST,
@@ -120,16 +124,13 @@ const sortKeyFunctionMap: Record<SORT_TYPE, (connection: Connection) => string |
 // 连接页看到的那份列表:走显示层(暂停时是冻结快照,否则就是最新值)。
 // 组头速率、概览曲线等其余消费者直接读 activeConnections,因此不受暂停影响。
 export const connections = computed(() => {
-  switch (connectionTabShow.value) {
-    case CONNECTION_TAB_TYPE.ACTIVE:
-      return displayedActive.value
-    case CONNECTION_TAB_TYPE.CLOSED:
-      return displayedClosed.value
-    // 全部:两个数组天然不相交(closed 是「上一拍存在、这一拍消失」的连接),无需去重;
-    // 冻结时两者取自同一时刻,不相交因此是结构保证而非人工推理。
-    default:
-      return displayedClosed.value.concat(displayedActive.value)
+  if (connectionTabShow.value === CONNECTION_TAB_TYPE.ACTIVE) {
+    return displayedActive.value
   }
+
+  return showClosedOnly.value
+    ? displayedClosed.value
+    : displayedClosed.value.concat(displayedActive.value)
 })
 
 // 与列表同源(冻结时用冻结的那份):否则暂停期间新关闭的连接会让画面上某一行
