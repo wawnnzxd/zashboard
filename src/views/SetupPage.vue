@@ -98,6 +98,9 @@ const login = async (backend: SetupForm) => {
   addBackend(backend)
   await router.push({ name: ROUTE_NAME.proxies })
 
+  // dae Native API does not provide dashboard-settings synchronization.
+  if (backend.type === 'dae') return
+
   try {
     await syncSettingsFromCore()
   } catch (error) {
