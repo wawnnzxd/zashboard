@@ -179,6 +179,9 @@ importers:
       vue-tsc:
         specifier: ^3.3.8
         version: 3.3.8(typescript@6.0.3)
+      workbox-window:
+        specifier: ^7.4.1
+        version: 7.4.1
 
 packages:
   '@alloc/quick-lru@5.2.0':
