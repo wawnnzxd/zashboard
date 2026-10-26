@@ -19,6 +19,7 @@
     "prepare": "husky",
     "preview": "vite preview",
     "test:bench": "node test/bench.mjs",
+    "test:connections": "node test/connections.mjs",
     "test:mock": "node test/mock-server.mjs",
     "test:setup": "node test/setup.mjs",
     "test:verify": "node test/verify.mjs",
