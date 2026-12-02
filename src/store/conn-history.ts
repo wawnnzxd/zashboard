@@ -137,7 +137,7 @@ const trimMap = (maps: AggregationMaps, type: ConnectionHistoryType) => {
   const map = maps[type]
 
   if (map.size <= TRIM_THRESHOLD) {
-    return false
+    return
   }
   const kept = Array.from(map.values())
     .sort((a, b) => b.download - a.download)
@@ -147,7 +147,6 @@ const trimMap = (maps: AggregationMaps, type: ConnectionHistoryType) => {
   for (const item of kept) {
     map.set(item.key, item)
   }
-  return true
 }
 
 const snapshotMaps = (
@@ -179,14 +178,7 @@ const flushCurrentSession = () => {
     return Promise.resolve()
   }
 
-  // 修剪是内存上限,不属于落盘:持久层坏掉时也必须照跑,否则 aggMaps 会无界增长。
-  for (const type of allHistoryTypes) {
-    if (trimMap(aggMaps, type)) {
-      dirtyTypes.add(type)
-    }
-  }
-
-  // 落盘停了,内存态与界面照常(dirty 保持 true,下一拍还会来修剪)。
+  // 落盘停了,内存态和界面继续由聚合批次更新。
   if (persistenceBroken) {
     return Promise.resolve()
   }
@@ -231,6 +223,8 @@ const accumulateInto = (maps: AggregationMaps, connections: Connection[]) => {
         map.set(item.key, item)
       }
     }
+    // 后台标签页也会收到新连接，聚合后立即检查每类历史的容量。
+    trimMap(maps, type)
   }
 }
 
