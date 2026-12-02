@@ -15,6 +15,13 @@
 pnpm build
 ```
 
+## 工作区布局与触控回归
+
+    pnpm test:workspace
+    pnpm test:workspace /tmp/desire-qa
+
+覆盖六个页面、九种视口和深浅两色，检查固定区域、关键触控目标、代理展开和选点、更多菜单，以及切换视口时的路由状态。可传入输出目录保存代理页截图和布局回执。Duo 原生 Safari 另在 Device Hub 中验收。
+
 ## 基准:`pnpm test:bench`
 
 ```bash

@@ -10,6 +10,7 @@ import UpdateConfigModal from './components/settings/backend/UpdateConfigModal.v
 import UpgradeCoreModal from './components/settings/backend/UpgradeCoreModal.vue'
 import { useAppearanceVars } from './composables/use-appearance-vars'
 import { useOverscrollLock } from './composables/use-overscroll-lock'
+import { useViewportHeight } from './composables/use-viewport-height'
 import { useThemeColor } from './composables/use-theme-color'
 import {
   showDaeConfigModal,
@@ -41,6 +42,7 @@ const DaeConfigModal = defineAsyncComponent(
 
 const app = ref<HTMLElement>()
 const toast = ref<HTMLElement>()
+useViewportHeight(app)
 
 initNotification(toast as Ref<HTMLElement>)
 
@@ -154,7 +156,7 @@ useKeyboard()
     ref="app"
     id="app-content"
     :class="[
-      'bg-base-100 flex w-screen overflow-hidden',
+      'bg-base-100 relative flex w-full overflow-hidden',
       fontClassName,
       backgroundImage && 'custom-background bg-cover bg-center',
     ]"
@@ -181,7 +183,7 @@ useKeyboard()
     />
     <button
       v-if="needRefresh"
-      class="btn btn-primary btn-sm fixed bottom-4 left-1/2 z-[100001] -translate-x-1/2 shadow-lg"
+      class="workspace-update btn btn-primary btn-sm fixed left-1/2 z-[100001] -translate-x-1/2 shadow-lg"
       @click="updateServiceWorker(true)"
     >
       {{ $t('refreshToUpdate') }}

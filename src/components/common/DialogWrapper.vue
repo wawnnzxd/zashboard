@@ -13,8 +13,9 @@
         :style="backdropSwipeStyle"
         role="dialog"
         aria-modal="true"
-        :aria-labelledby="title ? 'dialog-title' : undefined"
-        @keydown.escape="close"
+        :aria-labelledby="title ? titleId : undefined"
+        @keydown.escape.stop="close"
+        @keydown.tab="containFocus"
       >
         <div
           class="modal-backdrop w-screen"
@@ -24,7 +25,7 @@
 
         <div
           ref="modalBoxRef"
-          class="modal-box relative flex flex-col overflow-hidden p-0 outline-none max-md:max-h-[85dvh] max-md:min-h-[40dvh]"
+          class="modal-box workspace-dialog relative flex flex-col overflow-hidden p-0 outline-none"
           :class="boxClass"
           :style="boxSwipeStyle"
           tabindex="-1"
@@ -38,15 +39,15 @@
         >
           <div
             v-if="title && isOpen"
-            id="dialog-title"
-            class="border-base-content/10 relative shrink-0 border-b px-4 py-2 text-base font-bold"
+            :id="titleId"
+            class="dialog-heading relative shrink-0 border-b"
           >
             {{ title }}
             <slot name="title-right" />
             <button
               type="button"
-              class="btn btn-circle btn-ghost btn-xs absolute top-2 right-2"
-              aria-label="close"
+              class="dialog-close btn btn-circle btn-ghost absolute top-1 right-2"
+              :aria-label="$t('close')"
               @click="close"
             >
               <XMarkIcon class="h-4 w-4" />
@@ -72,7 +73,7 @@
 <script setup lang="ts">
 import { useDialogOpenState } from '@/composables/use-dialog-state'
 import { XMarkIcon } from '@heroicons/vue/24/outline'
-import { computed, ref, watch, type CSSProperties } from 'vue'
+import { computed, ref, useId, watch, type CSSProperties } from 'vue'
 
 const MOBILE_MEDIA_QUERY = '(width < 48rem)'
 const DIRECTION_LOCK_DISTANCE = 10
@@ -84,6 +85,7 @@ const SETTLE_TIMEOUT = 450
 
 type SwipeState = 'idle' | 'pending' | 'dragging' | 'settling' | 'dismissing' | 'rejected'
 
+const titleId = useId()
 const isOpen = defineModel<boolean>()
 defineProps<{
   noPadding?: boolean
@@ -142,18 +144,49 @@ const backdropSwipeStyle = computed<CSSProperties | undefined>(() => {
 useDialogOpenState(isOpen)
 
 const isPresenting = ref(!!isOpen.value)
+let previousFocus: HTMLElement | null = null
+
+const containFocus = (event: KeyboardEvent) => {
+  const box = modalBoxRef.value
+  if (!box) return
+  const controls = Array.from(
+    box.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]'),
+  ).filter(
+    (element) =>
+      element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length,
+  )
+  const first = controls[0]
+  const last = controls.at(-1)
+  if (!first || !last) {
+    event.preventDefault()
+    return
+  }
+  const current = document.activeElement
+  if (event.shiftKey && (current === first || current === box)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && (current === last || current === box)) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 
 const onAfterLeave = () => {
   isPresenting.value = false
   resetSwipe()
+  if (previousFocus?.isConnected && previousFocus.getClientRects().length) {
+    previousFocus.focus({ preventScroll: true })
+  }
+  previousFocus = null
 }
 
 watch(isOpen, (val) => {
   if (val) {
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     isPresenting.value = true
     resetSwipe()
     requestAnimationFrame(() => {
-      modalBoxRef.value?.focus()
+      modalBoxRef.value?.focus({ preventScroll: true })
     })
   } else if (swipeState.value !== 'dismissing') {
     resetSwipe()

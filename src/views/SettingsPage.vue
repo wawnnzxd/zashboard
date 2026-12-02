@@ -3,10 +3,9 @@
     ref="scrollContainerRef"
     class="relative h-full overflow-y-scroll"
     :class="settingsPaneTransition && 'overflow-x-hidden'"
-    :style="padding"
   >
     <CtrlsBar v-if="!showSideNavigation">
-      <div class="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-2 p-2">
+      <div class="mx-auto flex w-full max-w-4xl items-center gap-2 p-2">
         <button
           v-if="!showMobileIndex"
           type="button"
@@ -17,37 +16,24 @@
           <ChevronLeftIcon class="h-5 w-5" />
         </button>
 
-        <div class="flex min-w-0 flex-1 items-center gap-2">
-          <span
-            v-if="showMobileIndex || !activeCategory"
-            class="min-w-0 shrink truncate text-base font-semibold"
-          >
-            {{ $t('settings') }}
-          </span>
+        <div
+          v-if="!showMobileIndex && activeCategory"
+          class="flex min-w-0 flex-1 items-center gap-2"
+        >
           <SelectInput
-            v-else
+            v-if="!showMobileIndex && activeCategory"
             v-model="mobileCategoryKey"
             class="select-sm max-w-48 min-w-0 shrink font-semibold"
             :aria-label="$t('settingsCategory')"
             :options="categorySelectOptions"
           />
-          <template v-if="activeBackend">
-            <span class="text-base-content/30 shrink-0">|</span>
-            <span class="text-base-content/55 flex min-w-0 shrink items-center gap-1.5 text-xs">
-              <BackendStatusDot
-                :status="connectionStatus"
-                :show-latency="false"
-              />
-              <span class="min-w-0 truncate">{{ connectedBackendLabel }}</span>
-            </span>
-          </template>
         </div>
 
         <SettingsSearch
           v-if="showMobileIndex || mobileSearchOpen"
           :class="[
             'min-w-0 flex-1',
-            showMobileIndex && 'order-last w-full flex-none',
+            showMobileIndex && 'w-full sm:w-auto',
             !showMobileIndex && 'absolute! top-full right-2 left-2 mt-1',
           ]"
           @select="openSetting"
@@ -84,22 +70,18 @@
       </div>
     </CtrlsBar>
 
-    <main
+    <section
       v-if="showMobileIndex"
-      class="mx-auto w-full max-w-2xl p-3 pb-6"
+      class="workspace-page-body mx-auto w-full max-w-2xl pb-6"
       :class="settingsPaneTransition === 'pop' && 'settings-pane-pop'"
       @animationend.self="clearPaneAnimation"
     >
-      <div class="mb-4 px-1 pt-2">
-        <h1 class="text-xl font-semibold tracking-tight">{{ $t('settings') }}</h1>
-      </div>
-
       <div class="settings-grid">
         <button
           v-for="category in menuItems"
           :key="category.key"
           type="button"
-          class="setting-item hover:bg-base-200/60 w-full text-left transition-colors"
+          class="setting-item workspace-category hover:bg-base-200/60 w-full text-left transition-colors"
           @click="selectSection(category.key)"
         >
           <span class="bg-base-200 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
@@ -112,7 +94,7 @@
             <span class="block text-sm font-medium">
               {{ $t(SETTINGS_MENU_LABELS[category.key]) }}
             </span>
-            <span class="text-base-content/50 mt-0.5 block text-xs leading-5">
+            <span class="mt-0.5 block text-xs leading-5 text-[var(--workspace-muted)]">
               {{ $t(category.description) }}
             </span>
           </span>
@@ -126,37 +108,23 @@
       >
         {{ $t('noVisibleSettingsCategories') }}
       </div>
-    </main>
+    </section>
 
     <div
       v-show="!showMobileIndex"
-      class="mx-auto w-full"
+      class="workspace-page-body mx-auto w-full"
       :class="[
         showSideNavigation
-          ? 'grid max-w-5xl grid-cols-[14rem_minmax(0,48rem)] gap-8 p-6'
-          : 'max-w-3xl p-3 md:p-6',
+          ? 'settings-split grid max-w-6xl grid-cols-[minmax(10rem,13rem)_minmax(0,1fr)] gap-4'
+          : 'max-w-3xl',
         settingsPaneTransition === 'push' && 'settings-pane-push',
       ]"
       @animationend.self="clearPaneAnimation"
     >
       <aside
         v-if="showSideNavigation"
-        class="bg-base-200 sticky top-6 flex h-[calc(100dvh-3rem)] min-h-0 flex-col rounded-xl p-2"
+        class="settings-category-sidebar base-container sticky top-4 flex min-h-0 flex-col p-2"
       >
-        <div class="mb-4 px-2">
-          <h1 class="text-xl font-semibold tracking-tight">{{ $t('settings') }}</h1>
-          <div
-            v-if="activeBackend"
-            class="text-base-content/55 mt-1 flex min-w-0 items-center gap-1.5 text-sm"
-          >
-            <BackendStatusDot
-              :status="connectionStatus"
-              :show-latency="false"
-            />
-            <span class="min-w-0 truncate">{{ connectedBackendLabel }}</span>
-          </div>
-        </div>
-
         <SettingsSearch
           class="mb-3"
           @select="openSetting"
@@ -192,7 +160,7 @@
         </div>
       </aside>
 
-      <main class="bg-base-200 min-w-0 rounded-2xl p-4">
+      <section class="settings-details min-w-0 rounded-xl p-4">
         <header
           v-if="activeCategory"
           class="mb-5"
@@ -210,7 +178,7 @@
               <h2 class="text-xl font-semibold tracking-tight">
                 {{ $t(SETTINGS_MENU_LABELS[activeCategory.key]) }}
               </h2>
-              <p class="text-base-content/50 mt-0.5 text-sm">
+              <p class="mt-0.5 text-sm text-[var(--workspace-muted)]">
                 {{ $t(activeCategory.description) }}
               </p>
             </div>
@@ -232,7 +200,7 @@
         >
           <component :is="category.component" />
         </div>
-      </main>
+      </section>
     </div>
 
     <SettingsCustomizationDialog v-model="customizationOpen" />
@@ -240,8 +208,6 @@
 </template>
 
 <script setup lang="ts">
-import { backendProbe } from '@/assembly/version'
-import BackendStatusDot from '@/components/common/BackendStatusDot.vue'
 import CtrlsBar from '@/components/common/CtrlsBar.vue'
 import SelectInput from '@/components/common/SelectInput.vue'
 import BackendSettings from '@/components/settings/backend/BackendSettings.vue'
@@ -251,16 +217,13 @@ import OverviewSettings from '@/components/settings/overview/OverviewSettings.vu
 import ProxiesSettings from '@/components/settings/proxies/ProxiesSettings.vue'
 import SettingsCustomizationDialog from '@/components/settings/SettingsCustomizationDialog.vue'
 import SettingsSearch from '@/components/settings/SettingsSearch.vue'
-import type { ReachabilityStatus } from '@/composables/use-backend-reachability'
 import NavMenu, { type NavMenuItem } from '@/components/common/NavMenu.vue'
-import { usePaddingForViews } from '@/composables/use-padding-for-views'
 import { settingsPaneTransition } from '@/helper/page-transition'
 import { useSettingsSection } from '@/composables/use-settings-section'
 import { visibleSectionKeys } from '@/helper/settings-section'
 import { SETTINGS_CATEGORIES, SETTINGS_MENU_LABELS } from '@/config/settings-items'
 import { SETTINGS_MENU_KEY } from '@/constant'
-import { getLabelFromBackend, isMiddleScreen, isPWA } from '@/helper/utils'
-import { activeBackend, activeUuid } from '@/store/setup'
+import { isPWA } from '@/helper/utils'
 import {
   AdjustmentsHorizontalIcon,
   ArrowPathIcon,
@@ -287,22 +250,9 @@ const route = useRoute()
 const router = useRouter()
 const scrollContainerRef = ref<HTMLDivElement>()
 const { width } = useElementSize(scrollContainerRef)
-const { padding } = usePaddingForViews({ offsetTop: 0, offsetBottom: 8 })
-
-const connectedBackendLabel = computed(() =>
-  activeBackend.value ? getLabelFromBackend(activeBackend.value) : '',
-)
-const connectionStatus = computed<ReachabilityStatus>(() => {
-  const probe = backendProbe.value
-  if (probe?.uuid !== activeUuid.value) return 'idle'
-  if (probe.status === 'connected') return 'online'
-  if (probe.status === 'failed') return 'offline'
-  return 'checking'
-})
-
 const customizationOpen = ref(false)
 const mobileSearchOpen = ref(false)
-const showSideNavigation = computed(() => !isMiddleScreen.value && width.value >= 900)
+const showSideNavigation = computed(() => width.value >= 740)
 const {
   sectionKey: routeSection,
   enterSection,

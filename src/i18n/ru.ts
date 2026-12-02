@@ -2,6 +2,18 @@ import type { LANG_MESSAGE } from './en'
 
 const ru: LANG_MESSAGE = {
   setup: 'Настройка',
+  proxyMode: 'Режим прокси',
+  blockConnection: 'Заблокировать это соединение',
+  mainNavigation: 'Основная навигация',
+  morePages: 'Ещё',
+  skipToContent: 'Перейти к содержимому',
+  liveTraffic: 'Трафик в реальном времени',
+  pauseLiveUpdates: 'Приостановить обновления',
+  resumeLiveUpdates: 'Возобновить обновления',
+  closeShownConnections: 'Отключить показанные соединения',
+  testLatency: 'Проверить задержку',
+  testAllNodes: 'Проверить все узлы',
+  downloadLogs: 'Скачать журналы',
   overview: 'Обзор',
   proxies: 'Прокси',
   rules: 'Правила',

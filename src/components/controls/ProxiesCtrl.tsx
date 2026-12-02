@@ -26,7 +26,6 @@ import {
   minProxyCardWidth,
   proxyCardSize,
   proxySortType,
-  twoColumnProxyGroup,
   useSmartGroupSort,
 } from '@/store/settings'
 import {
@@ -149,7 +148,7 @@ export default defineComponent({
         <>
           <button
             class="btn btn-circle btn-sm"
-            title={t('daeEntries')}
+            aria-label={t('daeEntries')}
             onClick={() => (entryManagerModel.value = true)}
           >
             <RectangleStackIcon class="h-4 w-4" />
@@ -161,6 +160,7 @@ export default defineComponent({
         can('proxyProviderUpdate') && (
           <button
             class="btn btn-circle btn-sm"
+            aria-label={t('refresh')}
             onClick={handlerClickUpdateAllProviders}
           >
             <ArrowPathIcon class={['h-4 w-4', isUpgrading.value && 'animate-spin']} />
@@ -169,6 +169,7 @@ export default defineComponent({
       const modeSelect = configs.value && can('configPatch') && (
         <SelectInput
           class={['select select-sm', isLargeCtrlsBar.value ? 'min-w-40' : 'min-w-24']}
+          aria-label={t('proxyMode')}
           modelValue={configs.value.mode}
           onUpdate:modelValue={(value) => (configs.value!.mode = value as string)}
           onChange={(value) => handlerModeChange(value as string)}
@@ -193,6 +194,7 @@ export default defineComponent({
       const latencyTestAll = can('latencyTest') && (
         <button
           class="btn btn-circle btn-sm"
+          aria-label={t('testAllNodes')}
           onClick={handlerClickLatencyTestAll}
         >
           {isAllLatencyTesting.value ? (
@@ -205,12 +207,8 @@ export default defineComponent({
 
       const toggleCollapseAll = (
         <button
-          class={[
-            'btn btn-circle btn-sm',
-            twoColumnProxyGroup.value &&
-              proxiesTabShow.value === PROXY_TAB_TYPE.PROXIES &&
-              'max-sm:hidden',
-          ]}
+          class="btn btn-circle btn-sm"
+          aria-label={t(hasNotCollapsed.value ? 'collapseAllGroups' : 'expandAllGroups')}
           onClick={handlerClickToggleCollapse}
         >
           {hasNotCollapsed.value ? (
@@ -244,7 +242,7 @@ export default defineComponent({
             placeholder={searchPlaceholder}
             clearable={true}
             debounce={200}
-            class="w-full pl-7"
+            class="w-full pl-8"
           />
         </div>
       )
@@ -253,6 +251,7 @@ export default defineComponent({
         <>
           <button
             class="btn btn-circle btn-sm"
+            aria-label={t('proxySettings')}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
@@ -360,27 +359,27 @@ export default defineComponent({
       )
 
       const content = !isLargeCtrlsBar.value ? (
-        <div class="flex flex-col gap-2 p-2">
-          {hasProviders.value && (
-            <div class="flex gap-2">
-              {tabs}
-              {upgradeAllIcon}
-            </div>
-          )}
-          <div class="flex w-full gap-2">
+        <div class="flex flex-col gap-2 py-2">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            {hasProviders.value && tabs}
             {modeSelect}
+            {upgradeAllIcon}
+          </div>
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
             {searchInput}
-            {settingsModal}
-            {manageEntriesIcon}
-            {toggleCollapseAll}
-            {latencyTestAll}
+            <div class="toolbar-actions flex items-center gap-2">
+              {settingsModal}
+              {manageEntriesIcon}
+              {toggleCollapseAll}
+              {latencyTestAll}
+            </div>
           </div>
         </div>
       ) : (
-        <div class="flex gap-2 p-2">
+        <div class="flex min-w-0 items-center gap-2 py-2">
           {hasProviders.value && tabs}
           {modeSelect}
-          <div class="flex flex-1">{searchInput}</div>
+          {searchInput}
           {upgradeAllIcon}
           {settingsModal}
           {manageEntriesIcon}

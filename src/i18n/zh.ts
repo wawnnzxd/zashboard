@@ -2,6 +2,18 @@ import type { LANG_MESSAGE } from './en'
 
 const zh: LANG_MESSAGE = {
   setup: '配置',
+  proxyMode: '代理模式',
+  blockConnection: '阻止此连接',
+  mainNavigation: '主导航',
+  morePages: '更多',
+  skipToContent: '跳转到内容',
+  liveTraffic: '实时流量',
+  pauseLiveUpdates: '暂停更新',
+  resumeLiveUpdates: '恢复更新',
+  closeShownConnections: '断开当前列表的连接',
+  testLatency: '测试延迟',
+  testAllNodes: '测试全部节点',
+  downloadLogs: '下载日志',
   overview: '概览',
   proxies: '代理',
   rules: '规则',

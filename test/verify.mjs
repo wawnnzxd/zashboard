@@ -195,7 +195,7 @@ try {
 
   const nodeCards = () =>
     page.evaluateJson(`JSON.stringify(
-      [...document.querySelectorAll('[data-group-name="${SELECTOR_GROUP}"] .proxies-scrollable-parent .cursor-pointer')]
+      [...document.querySelectorAll('[data-group-name="${SELECTOR_GROUP}"] .proxies-scrollable-parent .workspace-proxy-node')]
         .slice(0, 6)
         .map((el) => ({ name: el.innerText.split('\\n')[0], latency: (el.querySelector('.latency-tag')?.innerText ?? '').trim() }))
     )`)
@@ -237,9 +237,9 @@ try {
   const picked = expanded.find((node) => node.name !== before.now && node.latency)
 
   await page.clickSelector(
-    `[data-group-name="${SELECTOR_GROUP}"] .proxies-scrollable-parent .cursor-pointer:nth-of-type(${
+    `[data-group-name="${SELECTOR_GROUP}"] .proxies-scrollable-parent .workspace-proxy-node:nth-of-type(${
       expanded.findIndex((node) => node.name === picked?.name) + 1
-    })`,
+    }) .proxy-node-select`,
     { dy: 8 },
   )
   await sleep(1200)
@@ -393,7 +393,7 @@ try {
 
   const testedNode = await scrollPage.evaluateJson(`(() => {
     const cards = document.querySelectorAll(
-      '[data-group-name="${SELECTOR_GROUP}"] .proxies-scrollable-parent .cursor-pointer'
+      '[data-group-name="${SELECTOR_GROUP}"] .proxies-scrollable-parent .workspace-proxy-node'
     )
     const card = [...cards].find((element) => element.innerText.startsWith('Node-001'))
     const tag = card.querySelector('.latency-tag')
@@ -421,7 +421,7 @@ try {
     const scroller = document.querySelector(
       '[data-group-name="${SELECTOR_GROUP}"] .proxies-scrollable-parent'
     )
-    const card = [...scroller.querySelectorAll('.cursor-pointer')].find(
+    const card = [...scroller.querySelectorAll('.workspace-proxy-node')].find(
       (element) => element.innerText.split('\\n')[0] === ${JSON.stringify('Node-001 🇭🇰')}
     )
     const viewport = scroller.getBoundingClientRect()

@@ -127,6 +127,8 @@ export const createMockServer = async ({
   nodes = 60,
   connections = 300,
   providers: providerCount = 4,
+  rules = [],
+  logMessages = [],
 } = {}) => {
   const fixture = buildFixture({ groups, nodes, connections, providers: providerCount })
   const { proxies, providers, nodeNames, activeConnections } = fixture
@@ -213,7 +215,7 @@ export const createMockServer = async ({
     }
     if (pathname === '/providers/proxies') return json(res, { providers })
     if (pathname === '/providers/rules') return json(res, { providers: {} })
-    if (pathname === '/rules') return json(res, { rules: [] })
+    if (pathname === '/rules') return json(res, { rules })
 
     // 单个代理(面板点选节点后只刷新这一条,不再全量拉 /proxies)
     const singleMatch = pathname.match(/^\/proxies\/([^/]+)$/)
@@ -319,6 +321,8 @@ export const createMockServer = async ({
           )
         } else if (pathname.startsWith('/traffic')) {
           socket.write(websocketFrame(JSON.stringify({ up: 1e6, down: 5e6 })))
+        } else if (pathname.startsWith('/logs') && logMessages.length) {
+          socket.write(websocketFrame(JSON.stringify(logMessages[(tick - 1) % logMessages.length])))
         } else if (pathname.startsWith('/memory')) {
           socket.write(websocketFrame(JSON.stringify({ inuse: 1e8, oslimit: 0 })))
         }

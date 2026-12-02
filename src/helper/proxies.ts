@@ -11,7 +11,7 @@ import { proxiesTabShow } from '@/store/proxies'
 import { groupsInActiveFolder, isProxyFolderModeActive } from '@/store/proxy-folders'
 import { displayGlobalByMode, manageHiddenGroup } from '@/store/settings'
 import { isEmpty } from 'lodash-es'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import {
   isProxyNodeSearchMode,
   matchProxySearchKeyword,
@@ -66,8 +66,6 @@ const getRenderProxyProviders = () => {
 
   return names.filter(matches)
 }
-
-export const disableProxiesPageScroll = ref(false)
 
 export const renderProxyGroups = computed(getRenderProxyGroups)
 

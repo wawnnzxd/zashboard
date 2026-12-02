@@ -1,26 +1,18 @@
 <template>
-  <div
-    :class="
-      isLogTable
-        ? 'relative flex size-full flex-col overflow-hidden'
-        : 'relative size-full overflow-x-hidden'
-    "
-    :style="isLogTable ? padding : undefined"
-  >
-    <template v-if="isLogTable">
-      <LogsCtrl />
-      <LogsTable :logs="renderLogs" />
-    </template>
+  <div class="relative flex size-full min-h-0 flex-col overflow-hidden">
+    <LogsCtrl />
+    <LogsTable
+      v-if="isLogTable"
+      :logs="renderLogs"
+    />
     <VirtualScroller
       v-else
       :data="renderLogs"
-      :size="44"
+      defer-updates-while-scrolling
+      :size="52"
       :get-item-key="logItemKey"
       :min-alive-key="minAliveLogSeq"
     >
-      <template v-slot:before>
-        <LogsCtrl />
-      </template>
       <template v-slot="{ item }: { item: LogWithSeq }">
         <LogsCard :log="item" />
       </template>
@@ -34,7 +26,6 @@ import VirtualScroller from '@/components/common/VirtualScroller.vue'
 import LogsCtrl from '@/components/controls/LogsCtrl.tsx'
 import LogsCard from '@/components/logs/LogsCard.vue'
 import LogsTable from '@/components/logs/LogsTable.vue'
-import { usePaddingForViews } from '@/composables/use-padding-for-views'
 import { LIST_DISPLAY_STYLE } from '@/constant'
 import { toSearchRegex } from '@/helper/search'
 import { logFilter, logFilterEnabled, logFilterRegex, logTypeFilter } from '@/store/logs'
@@ -43,11 +34,6 @@ import type { LogWithSeq } from '@/types'
 import { computed } from 'vue'
 
 const isLogTable = computed(() => logDisplayStyle.value === LIST_DISPLAY_STYLE.TABLE)
-const { padding } = usePaddingForViews({
-  offsetTop: 0,
-  offsetBottom: 0,
-})
-
 const renderLogs = computed(() => {
   let renderLogs = logs.value
   const searchRegex = toSearchRegex(logFilter.value)

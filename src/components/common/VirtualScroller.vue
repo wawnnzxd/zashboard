@@ -1,18 +1,17 @@
 <template>
   <div
     ref="parentRef"
-    class="flex h-full w-full flex-col overflow-y-auto"
+    class="flex min-h-0 w-full flex-1 flex-col overflow-y-auto"
   >
-    <slot name="before" />
     <div
       :style="{
         height: `${totalSize}px`,
       }"
       class="relative w-full shrink-0"
-      v-if="data.length > 0"
+      v-if="visibleData.length > 0"
     >
       <div
-        :class="['absolute top-3 right-3 left-3', contentClass]"
+        :class="['absolute inset-x-[var(--workspace-gutter)] top-0', contentClass]"
         :style="{
           transform: `translateY(${virtualRows[0]?.start ?? 0}px)`,
         }"
@@ -26,7 +25,7 @@
         >
           <div class="base-container">
             <slot
-              :item="data[row.index]"
+              :item="visibleData[row.index]"
               :index="row.index"
             />
           </div>
@@ -35,8 +34,7 @@
     </div>
     <div
       v-else
-      class="base-container m-3 flex-row p-3 text-sm"
-      :style="{ marginTop: `${paddingTop + 12}px`, marginBottom: `${paddingBottom}px` }"
+      class="workspace-empty base-container flex-row p-3 text-sm"
     >
       {{ $t('noData') }}
     </div>
@@ -44,14 +42,9 @@
 </template>
 
 <script setup lang="ts">
-import { usePaddingForViews } from '@/composables/use-padding-for-views'
 import { useVirtualizer } from '@tanstack/vue-virtual'
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 
-const { paddingTop, paddingBottom } = usePaddingForViews({
-  offsetTop: 0,
-  offsetBottom: 0,
-})
 const parentRef = ref<HTMLElement | null>(null)
 const props = withDefaults(
   defineProps<{
@@ -60,6 +53,7 @@ const props = withDefaults(
     size?: number
     overscan?: number
     contentClass?: string
+    deferUpdatesWhileScrolling?: boolean
     // 行身份键(如日志 seq):头部插入型列表必须传,否则 index 键使全部可见行随平移重渲染
     getItemKey?: (item: unknown, index: number) => string | number
     // 已经永久离开数据源的行的上界(数值 key):小于它的测量值可以安全丢弃。
@@ -73,26 +67,33 @@ const props = withDefaults(
     size: 64,
     overscan: 8,
     contentClass: '',
+    deferUpdatesWhileScrolling: false,
     getItemKey: undefined,
     minAliveKey: undefined,
   },
 )
 
-const virutalOptions = computed(() => {
+const visibleData = shallowRef(props.data)
+const virtualOptions = computed(() => {
   return {
-    count: props.data.length,
+    count: visibleData.value.length,
     getScrollElement: () => parentRef.value,
     estimateSize: () => props.size,
     overscan: props.overscan,
-    paddingStart: paddingTop.value,
-    paddingEnd: paddingBottom.value + 24,
+    paddingStart: 12,
+    paddingEnd: 12,
     ...(props.getItemKey
-      ? { getItemKey: (index: number) => props.getItemKey!(props.data[index], index) }
+      ? { getItemKey: (index: number) => props.getItemKey!(visibleData.value[index], index) }
       : {}),
   }
 })
 
-const rowVirtualizer = useVirtualizer(virutalOptions)
+const rowVirtualizer = useVirtualizer(virtualOptions)
+
+watch([() => props.data, () => rowVirtualizer.value.isScrolling], ([next, scrolling]) => {
+  // Keep the virtual rows stable while a finger or inertia is moving the list.
+  if (!props.deferUpdatesWhileScrolling || !scrolling) visibleData.value = next
+})
 const virtualRows = computed(() => rowVirtualizer.value.getVirtualItems())
 const totalSize = computed(() => rowVirtualizer.value.getTotalSize())
 // virtual-core 的 itemSizeCache 按 getItemKey 存,库里没有任何删除路径:日志用 seq 做键,

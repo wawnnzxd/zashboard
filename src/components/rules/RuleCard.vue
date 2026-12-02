@@ -11,8 +11,8 @@
         }"
         @click="clickHandler"
       >
-        <div class="min-h-5 leading-5">
-          <span class="text-base-content/50 text-xs tabular-nums">
+        <div class="min-h-5 leading-5 [overflow-wrap:anywhere]">
+          <span class="text-xs text-[var(--workspace-muted)] tabular-nums">
             {{ index }}
           </span>
           <span class="text-base-content/55 ml-4 text-xs tracking-wide">

@@ -197,6 +197,7 @@ export default defineComponent({
         <>
           <button
             class="btn btn-circle btn-sm"
+            aria-label={t('connectionSettings')}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
@@ -208,10 +209,18 @@ export default defineComponent({
             <div class="flex flex-col gap-3 text-sm">
               <div class="settings-grid">
                 {isConnectionCard.value && (
-                  <div class="setting-item">
-                    <div class="setting-item-label">{t('groupBy')}</div>
-                    {groupForCards}
-                  </div>
+                  <>
+                    <div class="setting-item">
+                      <div class="setting-item-label">{t('groupBy')}</div>
+                      {groupForCards}
+                    </div>
+                    {!isLargeCtrlsBar.value && (
+                      <div class="setting-item">
+                        <div class="setting-item-label">{t('sortBy')}</div>
+                        {sortForCards}
+                      </div>
+                    )}
+                  </>
                 )}
                 <div class="setting-item">
                   <div class="setting-item-label shrink-0!">{t('hideConnectionRegex')}</div>
@@ -261,7 +270,7 @@ export default defineComponent({
       const searchScopeLabel = () =>
         searchHiddenColumns.value ? t('searchHiddenColumns') : t('searchVisibleColumns')
       const searchInput = (
-        <div class={['relative w-32 min-w-0 flex-1', isLargeCtrlsBar.value && 'max-w-80']}>
+        <div class={['relative min-w-0 flex-1', isLargeCtrlsBar.value && 'max-w-80']}>
           <button
             class="btn btn-circle btn-ghost btn-xs absolute top-1/2 left-1 z-20 h-6 min-h-6 w-6 -translate-y-1/2 p-0"
             aria-label={searchScopeLabel()}
@@ -289,26 +298,30 @@ export default defineComponent({
 
       const buttons = (
         <>
+          {isLargeCtrlsBar.value && (
+            <button
+              class="btn btn-circle btn-sm"
+              aria-label={t(quickFilterEnabled.value ? 'showConnection' : 'hideConnection')}
+              onClick={() => {
+                quickFilterEnabled.value = !quickFilterEnabled.value
+                updateTip(quickFilterEnabled.value ? t('showConnection') : t('hideConnection'))
+              }}
+              onMouseenter={(e) =>
+                showTip(e, quickFilterEnabled.value ? t('showConnection') : t('hideConnection'), {
+                  appendTo: 'parent',
+                })
+              }
+            >
+              {quickFilterEnabled.value ? (
+                <LinkSlashIcon class="h-4 w-4" />
+              ) : (
+                <LinkIcon class="h-4 w-4" />
+              )}
+            </button>
+          )}
           <button
             class="btn btn-circle btn-sm"
-            onClick={() => {
-              quickFilterEnabled.value = !quickFilterEnabled.value
-              updateTip(quickFilterEnabled.value ? t('showConnection') : t('hideConnection'))
-            }}
-            onMouseenter={(e) =>
-              showTip(e, quickFilterEnabled.value ? t('showConnection') : t('hideConnection'), {
-                appendTo: 'parent',
-              })
-            }
-          >
-            {quickFilterEnabled.value ? (
-              <LinkSlashIcon class="h-4 w-4" />
-            ) : (
-              <LinkIcon class="h-4 w-4" />
-            )}
-          </button>
-          <button
-            class="btn btn-circle btn-sm"
+            aria-label={t(isPaused.value ? 'resumeLiveUpdates' : 'pauseLiveUpdates')}
             onClick={() => {
               isPaused.value = !isPaused.value
             }}
@@ -318,6 +331,7 @@ export default defineComponent({
           {can('connectionsClose') && (
             <button
               class="btn btn-circle btn-sm"
+              aria-label={t('closeShownConnections')}
               disabled={isClosedOnlyView.value}
               onClick={handlerClickCloseAll}
             >
@@ -328,35 +342,26 @@ export default defineComponent({
       )
 
       const content = !isLargeCtrlsBar.value ? (
-        <div class="flex flex-wrap items-center gap-2 p-2">
-          <div class="flex w-full items-center justify-between gap-2">
+        <div class="flex flex-col gap-2 py-2">
+          <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <ConnectionTabs />
-            {!isConnectionCard.value && (
-              <div class="flex items-center gap-1">
-                {settingsModal}
-                {buttons}
-              </div>
-            )}
-          </div>
-          {isConnectionCard.value && (
-            <div class="flex w-full items-center gap-2">
-              {sortForCards}
+            <div class="toolbar-actions flex items-center gap-2">
               {toggleGroupsButton}
               {settingsModal}
               {buttons}
             </div>
-          )}
-          <div class="join w-full">
-            <SourceIPFilter class="join-item w-40" />
+          </div>
+          <div class="flex min-w-0 items-center gap-2">
+            <SourceIPFilter class="w-28 shrink-0" />
             {searchInput}
           </div>
         </div>
       ) : (
-        <div class="flex items-center gap-2 p-2">
+        <div class="flex items-center gap-2 py-2">
           <ConnectionTabs />
           {isConnectionCard.value && sortForCards}
           <SourceIPFilter class="w-40" />
-          <div class="flex flex-1">{searchInput}</div>
+          <div class="flex min-w-0 flex-1">{searchInput}</div>
           {toggleGroupsButton}
           {settingsModal}
           {buttons}

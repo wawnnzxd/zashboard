@@ -4,39 +4,40 @@
     :class="[disableProxiesPageTextSelect ? 'select-none' : '']"
   >
     <FolderManagerPanel v-if="foldersUiVisible && folderManagerOpen" />
-    <div
-      class="max-md:scrollbar-hidden relative h-full min-w-0 flex-1"
-      :class="disableProxiesPageScroll ? 'overflow-y-hidden' : 'overflow-y-scroll'"
-      :style="padding"
-      ref="proxiesRef"
-      @scroll.passive="handleScroll"
-    >
+    <section class="flex min-w-0 flex-1 flex-col overflow-hidden">
       <ProxiesCtrl />
-      <FolderTopBar v-if="foldersUiVisible" />
       <div
-        ref="columnsRef"
-        class="flex gap-3 p-3 md:pr-2"
+        ref="proxiesRef"
+        data-proxy-scroll
+        class="relative min-h-0 min-w-0 flex-1 overflow-y-scroll"
+        @scroll.passive="handleScroll"
       >
-        <VirtualColumn
-          v-for="(items, idx) in columns"
-          :key="`${cardVariant}-${idx}`"
-          ref="columnRefs"
-          class="min-w-0 flex-1"
-          :data="items"
-          :scroll-element="proxiesRef"
-          :scroll-margin="scrollMargin"
-          :estimate-size="estimatedCardHeight"
-          :size-cache-key="cardVariant"
+        <FolderTopBar v-if="foldersUiVisible" />
+        <div
+          ref="columnsRef"
+          class="workspace-page-body flex min-w-0 gap-3"
         >
-          <template v-slot="{ item }: { item: string }">
-            <component
-              :is="renderComponent"
-              :name="item"
-            />
-          </template>
-        </VirtualColumn>
+          <VirtualColumn
+            v-for="(items, idx) in columns"
+            :key="`${cardVariant}-${idx}`"
+            ref="columnRefs"
+            class="min-w-0 flex-1"
+            :data="items"
+            :scroll-element="proxiesRef"
+            :scroll-margin="scrollMargin"
+            :estimate-size="estimatedCardHeight"
+            :size-cache-key="cardVariant"
+          >
+            <template v-slot="{ item }: { item: string }">
+              <component
+                :is="renderComponent"
+                :name="item"
+              />
+            </template>
+          </VirtualColumn>
+        </div>
       </div>
-    </div>
+    </section>
     <ProxyGroupChainModal />
   </div>
 </template>
@@ -47,17 +48,14 @@ import VirtualColumn from '@/components/common/VirtualColumn.vue'
 import ProxiesCtrl from '@/components/controls/ProxiesCtrl'
 import FolderTopBar from '@/components/proxies/folders/FolderTopBar.vue'
 import ProxyGroup from '@/components/proxies/ProxyGroup.vue'
-import ProxyGroupForMobile from '@/components/proxies/ProxyGroupForMobile.vue'
 import ProxyProvider from '@/components/proxies/ProxyProvider.vue'
 import ProxyGroupChainModal from '@/components/proxies/ProxyGroupChainModal.vue'
-import { usePaddingForViews } from '@/composables/use-padding-for-views'
-import { disableProxiesPageScroll, renderProxiesPageItems } from '@/helper/proxies'
+import { renderProxiesPageItems } from '@/helper/proxies'
 import { PROXY_TAB_TYPE } from '@/constant'
-import { isMiddleScreen } from '@/helper/utils'
 import { fetchProxies } from '@/assembly/proxies'
 import { disableProxiesPageTextSelect, twoColumnProxyGroup } from '@/store/settings'
 import { folderManagerOpen, isProxyFolderModeActive } from '@/store/proxy-folders'
-import { useResizeObserver, useSessionStorage } from '@vueuse/core'
+import { useElementSize, useResizeObserver, useSessionStorage } from '@vueuse/core'
 import {
   computed,
   defineAsyncComponent,
@@ -73,12 +71,9 @@ const FolderManagerPanel = defineAsyncComponent(
   () => import('@/components/proxies/folders/FolderManagerPanel.vue'),
 )
 
-const { padding } = usePaddingForViews({
-  offsetTop: 0,
-  offsetBottom: 0,
-})
 const renderPageItems = renderProxiesPageItems
 const proxiesRef = ref<HTMLElement | null>(null)
+const { width: listWidth } = useElementSize(proxiesRef)
 
 type ScrollAnchor = {
   item: string
@@ -259,43 +254,18 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(restoreFrame)
 })
 
-const cardType = computed(() => {
-  if (proxiesTabShow.value === PROXY_TAB_TYPE.PROVIDER) {
-    return 'provider' as const
-  }
-
-  if (isMiddleScreen.value && displayTwoColumns.value) {
-    return 'mobile' as const
-  }
-
-  return 'group' as const
-})
-
-const renderComponent = computed(() => {
-  if (cardType.value === 'provider') {
-    return ProxyProvider
-  }
-
-  if (cardType.value === 'mobile') {
-    return ProxyGroupForMobile
-  }
-
-  return ProxyGroup
-})
-
-const cardVariant = computed(() => `${cardType.value}:${displayTwoColumns.value ? 2 : 1}`)
-const estimatedCardHeight = computed(() => (cardType.value === 'mobile' ? 88 : 112))
+const providerTab = computed(() => proxiesTabShow.value === PROXY_TAB_TYPE.PROVIDER)
+const renderComponent = computed(() => (providerTab.value ? ProxyProvider : ProxyGroup))
+const cardVariant = computed(() => `${proxiesTabShow.value}:${displayTwoColumns.value ? 2 : 1}`)
+const estimatedCardHeight = 112
 
 const foldersUiVisible = computed(
   () => isProxyFolderModeActive.value && proxiesTabShow.value === PROXY_TAB_TYPE.PROXIES,
 )
 
-const displayTwoColumns = computed(() => {
-  if (proxiesTabShow.value === PROXY_TAB_TYPE.PROVIDER && isMiddleScreen.value) {
-    return false
-  }
-  return twoColumnProxyGroup.value && renderPageItems.value.length > 1
-})
+const displayTwoColumns = computed(
+  () => listWidth.value >= 548 && twoColumnProxyGroup.value && renderPageItems.value.length > 1,
+)
 
 const filterContent: <T>(all: T[], target: number) => T[] = (all, target) => {
   return all.filter((_, index: number) => index % 2 === target)
@@ -308,5 +278,12 @@ const columns = computed(() =>
 )
 
 useResizeObserver(proxiesRef, syncScrollMargin)
-watch([foldersUiVisible, displayTwoColumns, isMiddleScreen], () => nextTick(syncScrollMargin))
+watch(foldersUiVisible, () => nextTick(syncScrollMargin))
+watch(displayTwoColumns, async () => {
+  const tab = proxiesTabShow.value
+  if (proxiesRef.value?.scrollTop && !restoringScroll) saveScrollPosition(tab)
+  await nextTick()
+  syncScrollMargin()
+  if (proxiesTabShow.value === tab) restoreScrollPosition()
+})
 </script>

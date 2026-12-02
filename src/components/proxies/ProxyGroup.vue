@@ -1,5 +1,6 @@
 <template>
   <CollapseCard
+    class="workspace-proxy-group"
     :name="proxyGroup.name"
     :force-open="forceOpen"
     :data-group-name="proxyGroup.name"

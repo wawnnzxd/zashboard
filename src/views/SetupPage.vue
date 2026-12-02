@@ -1,21 +1,15 @@
 <template>
-  <div
-    class="bg-base-200/50 h-full w-full items-center justify-center overflow-auto sm:flex"
+  <main
+    class="workspace-setup"
     @keydown.enter="handleSubmit(form)"
   >
-    <div class="absolute top-4 right-4 max-sm:hidden">
-      <DashboardSettings />
-    </div>
-    <div class="absolute right-4 bottom-4 max-sm:hidden">
-      <LanguageSelect />
-    </div>
-    <div
-      class="border-base-border bg-base-100 mx-auto flex w-96 max-w-[90%] flex-col gap-3 rounded-xl border px-6 py-5 shadow-none max-sm:my-4"
-    >
-      <h1 class="mb-1 text-lg">{{ $t('setup') }}</h1>
-
+    <section class="setup-panel base-container">
+      <header class="setup-heading">
+        <span class="desire-wordmark">Desire</span>
+        <DashboardSettings />
+      </header>
+      <h1>{{ $t('setup') }}</h1>
       <BackendForm v-model="form" />
-
       <ReachabilityIndicator
         class="min-h-5"
         :status="reachability.status.value"
@@ -23,35 +17,29 @@
         :message="reachability.message.value"
         @retry="reachability.retry"
       />
-
       <button
-        class="btn btn-primary btn-sm w-full"
+        type="button"
+        class="btn btn-primary w-full"
         :disabled="!canSubmit"
         @click="handleSubmit(form)"
       >
         <span
           v-if="isSubmitting"
           class="loading loading-spinner loading-xs"
-        ></span>
+        />
         {{ isSubmitting ? $t('backendConnecting') : $t('submit') }}
       </button>
-
       <button
         v-if="backendList.length"
-        class="btn btn-ghost btn-sm w-full"
+        type="button"
+        class="btn btn-ghost w-full"
         @click="openBackendManager()"
       >
         {{ $t('manageBackends') }}
       </button>
-
-      <div class="mt-4 sm:hidden">
-        <LanguageSelect />
-      </div>
-      <div class="absolute top-2 right-2 sm:hidden">
-        <DashboardSettings />
-      </div>
-    </div>
-  </div>
+      <LanguageSelect class="setup-language" />
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">

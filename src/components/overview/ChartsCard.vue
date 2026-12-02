@@ -1,15 +1,37 @@
 <template>
   <div class="charts-card base-container w-full p-4">
-    <div class="charts-card-grid grid grid-cols-2 gap-3">
-      <div class="bg-base-200/30 flex flex-col gap-1.5 rounded-xl p-4">
-        <div class="text-base-content/60 text-xs font-semibold tracking-wider uppercase">
+    <h2 class="overview-card-heading">{{ $t('liveTraffic') }}</h2>
+    <div class="charts-card-grid grid grid-cols-2 gap-2 md:gap-3">
+      <div class="telemetry-cell flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2.5">
+        <div class="telemetry-label">
+          {{ $t('download') }}
+        </div>
+        <div class="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+          <span class="telemetry-number tabular-nums">{{ dlSpeedParts.value }}</span>
+          <span class="telemetry-caption whitespace-nowrap">{{ dlSpeedParts.unit }}/s</span>
+        </div>
+        <div class="mt-1 h-12">
+          <SparklineChart
+            :data="downloadSpeedHistory"
+            :y-axis-floor="60000"
+            :window-seconds="timeSaved"
+            :name="t('download')"
+            :label-formatter="speedLabelFormatter"
+            :tooltip-formatter="speedTooltipFormatter"
+          />
+        </div>
+        <div class="telemetry-caption">{{ $t('total') }} {{ dlTotalStr }}</div>
+      </div>
+
+      <div class="telemetry-cell flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2.5">
+        <div class="telemetry-label">
           {{ $t('upload') }}
         </div>
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-3xl font-extralight tabular-nums">{{ ulSpeedParts.value }}</span>
-          <span class="text-base-content/60 text-sm">{{ ulSpeedParts.unit }}/s</span>
+        <div class="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+          <span class="telemetry-number tabular-nums">{{ ulSpeedParts.value }}</span>
+          <span class="telemetry-caption whitespace-nowrap">{{ ulSpeedParts.unit }}/s</span>
         </div>
-        <div class="mt-1 h-14">
+        <div class="mt-1 h-12">
           <SparklineChart
             :data="uploadSpeedHistory"
             :y-axis-floor="60000"
@@ -20,40 +42,19 @@
             :tooltip-formatter="speedTooltipFormatter"
           />
         </div>
-        <div class="text-base-content/50 text-xs">{{ $t('total') }} {{ ulTotalStr }}</div>
-      </div>
-
-      <div class="bg-base-200/30 flex flex-col gap-1.5 rounded-xl p-4">
-        <div class="text-base-content/60 text-xs font-semibold tracking-wider uppercase">
-          {{ $t('download') }}
-        </div>
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-3xl font-extralight tabular-nums">{{ dlSpeedParts.value }}</span>
-          <span class="text-base-content/60 text-sm">{{ dlSpeedParts.unit }}/s</span>
-        </div>
-        <div class="mt-1 h-14">
-          <SparklineChart
-            :data="downloadSpeedHistory"
-            :y-axis-floor="60000"
-            :window-seconds="timeSaved"
-            :name="t('download')"
-            :label-formatter="speedLabelFormatter"
-            :tooltip-formatter="speedTooltipFormatter"
-          />
-        </div>
-        <div class="text-base-content/50 text-xs">{{ $t('total') }} {{ dlTotalStr }}</div>
+        <div class="telemetry-caption">{{ $t('total') }} {{ ulTotalStr }}</div>
       </div>
 
       <div
-        class="charts-card-connections bg-base-200/30 col-span-2 flex flex-col gap-1.5 rounded-xl p-4"
+        class="charts-card-connections telemetry-cell col-span-2 flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2.5"
       >
-        <div class="text-base-content/60 text-xs font-semibold tracking-wider uppercase">
+        <div class="telemetry-label">
           {{ $t('connections') }}
         </div>
-        <div class="text-3xl font-extralight tabular-nums">
+        <div class="telemetry-number tabular-nums">
           {{ connectionCount }}
         </div>
-        <div class="mt-1 h-14">
+        <div class="mt-1 h-12">
           <SparklineChart
             :data="connectionsHistory"
             :y-axis-floor="10"
@@ -63,7 +64,7 @@
             :tooltip-formatter="connTooltipFormatter"
           />
         </div>
-        <div class="text-base-content/50 flex items-center justify-between gap-2 text-xs">
+        <div class="telemetry-caption flex items-center justify-between gap-2">
           <span>{{ $t('memoryUsage') }} {{ memoryStr }}</span>
         </div>
       </div>
@@ -132,7 +133,30 @@ const connTooltipFormatter = (value: ChartTooltipParam[]) => {
   container-type: inline-size;
 }
 
-@container (min-width: 768px) {
+.telemetry-cell {
+  border: 1px solid var(--workspace-line);
+  background: var(--workspace-canvas);
+}
+
+.telemetry-number {
+  color: var(--color-base-content);
+  font-size: clamp(1.4rem, 4.8cqi, 2.1rem);
+  font-weight: 670;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.telemetry-label,
+.telemetry-caption {
+  color: var(--workspace-muted);
+  font-size: 0.75rem;
+}
+
+.telemetry-label {
+  font-weight: 650;
+}
+
+@container (min-width: 520px) {
   .charts-card-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

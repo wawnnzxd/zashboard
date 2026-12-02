@@ -148,6 +148,7 @@ export default defineComponent({
         <>
           <button
             class={'btn btn-circle btn-sm'}
+            aria-label={t('logSettings')}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
@@ -218,6 +219,7 @@ export default defineComponent({
           {settingsModal}
           <button
             class="btn btn-circle btn-sm"
+            aria-label={t('downloadLogs')}
             onClick={downloadAllLogs}
           >
             <ArrowDownTrayIcon class="h-4 w-4" />
@@ -242,12 +244,14 @@ export default defineComponent({
           </button>
           <button
             class="btn btn-circle btn-sm"
+            aria-label={t(isPaused.value ? 'resumeLiveUpdates' : 'pauseLiveUpdates')}
             onClick={() => (isPaused.value = !isPaused.value)}
           >
             {isPaused.value ? <PlayIcon class="h-4 w-4" /> : <PauseIcon class="h-4 w-4" />}
           </button>
           <button
             class="btn btn-circle btn-sm"
+            aria-label={t('clear')}
             onClick={() => (logs.value = [])}
           >
             <XMarkIcon class="h-4 w-4" />
@@ -257,7 +261,7 @@ export default defineComponent({
 
       const content = !isLargeCtrlsBar.value ? (
         <div class="flex flex-col gap-2 p-2">
-          <div class="flex w-full justify-between gap-2">
+          <div class="flex min-w-0 flex-wrap justify-between gap-2">
             <div class="flex flex-1">{levelSelect}</div>
             {buttons}
           </div>

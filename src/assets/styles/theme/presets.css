@@ -1,32 +1,26 @@
-/*
- * 主题预设：每个 daisyUI 主题的完整调色板。
- * 跨主题共享的令牌放 tokens.css，不要在这里逐个主题重复。
- */
-
-/* Desire 品牌主题:取自 logs.beiyingma.com —— Stripe 系冷灰蓝底 + 墨蓝文字 +
-   靛蓝→紫→粉品牌渐变(#635bff → #a855f7 → #ec4899),白卡浅影,深红作错误色 */
+/* Desire uses a slate canvas, a teal accent, and high-contrast status colors. */
 @plugin 'daisyui/theme' {
   name: 'desire';
   color-scheme: light;
-  --color-primary: #635bff;
+  --color-primary: #00675e;
   --color-primary-content: #ffffff;
-  --color-secondary: #a855f7;
+  --color-secondary: #355983;
   --color-secondary-content: #ffffff;
-  --color-accent: #ec4899;
+  --color-accent: #9e592c;
   --color-accent-content: #ffffff;
-  --color-neutral: #1a1f36;
-  --color-neutral-content: #f6f9fc;
+  --color-neutral: #14252e;
+  --color-neutral-content: #eef3f3;
   --color-base-100: #ffffff;
-  --color-base-200: #f6f9fc;
-  --color-base-300: #e3e8ee;
-  --color-base-content: #1a1f36;
-  --color-info: #3b82f6;
+  --color-base-200: #eef3f3;
+  --color-base-300: #d8e3e5;
+  --color-base-content: #14252e;
+  --color-info: #1f62a5;
   --color-info-content: #ffffff;
-  --color-success: #16a34a;
+  --color-success: #157245;
   --color-success-content: #ffffff;
   --color-warning: #f59e0b;
-  --color-warning-content: #1a1f36;
-  --color-error: #e11d48;
+  --color-warning-content: #14252e;
+  --color-error: #b72645;
   --color-error-content: #ffffff;
   --radius-selector: 1rem;
   --radius-field: 0.5rem;
@@ -41,26 +35,26 @@
 @plugin 'daisyui/theme' {
   name: 'desire-dark';
   color-scheme: dark;
-  --color-primary: #7a73ff;
-  --color-primary-content: #ffffff;
-  --color-secondary: #b975f9;
-  --color-secondary-content: #ffffff;
-  --color-accent: #f472b6;
-  --color-accent-content: #1a1f36;
-  --color-neutral: #e6e9f2;
-  --color-neutral-content: #151a30;
-  --color-base-100: #1a1f36;
-  --color-base-200: #12162a;
-  --color-base-300: #2c3352;
-  --color-base-content: #e6e9f2;
+  --color-primary: #77e2cc;
+  --color-primary-content: #0b312c;
+  --color-secondary: #a2c9fb;
+  --color-secondary-content: #152d48;
+  --color-accent: #f1bb87;
+  --color-accent-content: #19272e;
+  --color-neutral: #e4edef;
+  --color-neutral-content: #142126;
+  --color-base-100: #19272e;
+  --color-base-200: #111c22;
+  --color-base-300: #30454f;
+  --color-base-content: #e4edef;
   --color-info: #60a5fa;
-  --color-info-content: #0b1020;
+  --color-info-content: #0a2925;
   --color-success: #4ade80;
-  --color-success-content: #0b1020;
+  --color-success-content: #0a2925;
   --color-warning: #fbbf24;
-  --color-warning-content: #1a1f36;
+  --color-warning-content: #19272e;
   --color-error: #fb7185;
-  --color-error-content: #1a1f36;
+  --color-error-content: #19272e;
   --radius-selector: 1rem;
   --radius-field: 0.5rem;
   --radius-box: 1rem;

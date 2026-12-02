@@ -2,23 +2,28 @@
   <div
     ref="previewRef"
     class="flex flex-wrap"
-    :class="[showDots ? 'gap-1 pt-3' : 'gap-2 pt-3.5 pb-0.5']"
+    :class="[showDots ? 'gap-1 pt-2' : 'gap-2 pt-2 pb-0.5']"
   >
     <template v-if="showDots">
-      <div
+      <component
+        :is="isTouch ? 'span' : 'button'"
+        :type="isTouch ? undefined : 'button'"
+        :aria-hidden="isTouch || undefined"
+        :aria-label="isTouch ? undefined : node.name"
+        :aria-pressed="isTouch ? undefined : now === node.name"
         v-for="node in nodesLatency"
         :key="node.name"
         class="flex size-3 items-center justify-center rounded-sm transition hover:scale-110"
         :class="getBgColor(node.latency)"
         ref="dotsRef"
-        @mouseenter="(e) => makeTippy(e, node)"
-        @click.stop="$emit('nodeclick', node.name)"
+        @mouseenter="(e: MouseEvent) => !isTouch && makeTippy(e, node)"
+        @click.stop="!isTouch && $emit('nodeclick', node.name)"
       >
         <div
           class="size-[5px] rounded-[2px] bg-white"
           v-if="now === node.name"
         ></div>
-      </div>
+      </component>
     </template>
     <div
       v-else
@@ -59,7 +64,7 @@ import { useTooltip } from '@/composables/use-tooltip'
 import { latencyMapOf } from '@/assembly/proxies'
 import { lowLatency, mediumLatency, proxyPreviewType } from '@/store/settings'
 import { isMiddleScreen } from '@/helper/utils'
-import { useElementSize } from '@vueuse/core'
+import { useElementSize, useMediaQuery } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 const props = defineProps<{
@@ -68,6 +73,7 @@ const props = defineProps<{
   groupName?: string
 }>()
 
+const isTouch = useMediaQuery('(pointer: coarse)')
 const { showTip } = useTooltip()
 const previewRef = ref<HTMLElement | null>(null)
 const { width } = useElementSize(previewRef)
@@ -109,7 +115,7 @@ const getPreviewWidth = (count: number) => {
 const showDots = computed(() => {
   return (
     proxyPreviewType.value === PROXY_PREVIEW_TYPE.DOTS ||
-    (proxyPreviewType.value === PROXY_PREVIEW_TYPE.AUTO && widthEnough.value)
+    (proxyPreviewType.value === PROXY_PREVIEW_TYPE.AUTO && !isTouch.value && widthEnough.value)
   )
 })
 

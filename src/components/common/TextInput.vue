@@ -8,6 +8,8 @@
       ref="inputRef"
       type="text"
       :class="inputClass"
+      :id="inputId"
+      :aria-label="inputLabel || placeholder || undefined"
       :placeholder="placeholder || ''"
       :name="name || ''"
       :autocomplete="autocomplete || ''"
@@ -17,7 +19,7 @@
       :aria-activedescendant="
         isMenuOpen && activeMenuIndex >= 0 ? optionId(activeMenuIndex) : undefined
       "
-      aria-autocomplete="list"
+      :aria-autocomplete="menus?.length ? 'list' : undefined"
       @click="toggleMenu"
       @keydown="handleInputKeydown"
       @input="handleInput"
@@ -27,6 +29,7 @@
       v-if="clearable"
       type="button"
       class="btn btn-ghost btn-circle btn-xs h-5 min-h-5 w-5 shrink-0 p-0"
+      :aria-label="$t('clear')"
       @click="clearInput"
     >
       <XMarkIcon class="h-3 w-3" />
@@ -100,6 +103,8 @@ const props = defineProps<{
   autocomplete?: string
   clearable?: boolean
   inputClass?: string
+  inputId?: string
+  inputLabel?: string
   menus?: string[]
   menusDeleteable?: boolean
   // 输入防抖(ms):过滤框每 keystroke 会触发下游全量重算,搜索类输入应传 ~200

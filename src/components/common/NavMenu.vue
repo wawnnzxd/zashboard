@@ -24,6 +24,7 @@
           :is="item.to ? RouterLink : 'button'"
           v-bind="bindingOf(item)"
           class="nav-item w-full text-left"
+          :class="{ 'nav-item-stacked': stacked }"
           :data-nav-key="item.key"
           :aria-label="item.label"
           @click="clickHandler(item)"
@@ -36,8 +37,9 @@
             @animationend="playing.delete(item.key)"
           />
           <span
-            v-if="!collapsed"
-            class="min-w-0 flex-1 truncate"
+            v-if="!collapsed || stacked"
+            class="max-w-full min-w-0 truncate"
+            :class="{ 'flex-1': !stacked }"
           >
             {{ item.label }}
           </span>
@@ -75,6 +77,7 @@ const props = defineProps<{
   items: NavMenuItem[]
   activeKey?: string
   collapsed?: boolean
+  stacked?: boolean
   ariaLabel?: string
 }>()
 
@@ -114,7 +117,7 @@ const clickHandler = (item: NavMenuItem) => {
 }
 
 const mouseenterHandler = (e: MouseEvent, item: NavMenuItem) => {
-  if (!props.collapsed) return
+  if (!props.collapsed || props.stacked) return
   showTip(e, item.label, { placement: 'right' })
 }
 
@@ -190,6 +193,15 @@ defineExpose({ syncIndicator })
   height: 2.5rem;
   justify-content: center;
   padding: 0;
+}
+
+.nav-menu-collapsed .nav-item-stacked {
+  width: 48px;
+  height: 48px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.65rem;
+  line-height: 1.15;
 }
 
 .nav-item-icon {

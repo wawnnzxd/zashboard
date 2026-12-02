@@ -1,12 +1,10 @@
 <template>
   <VirtualScroller
     :data="listItems"
+    defer-updates-while-scrolling
     :size="size"
     :get-item-key="getItemKey"
   >
-    <template #before>
-      <ConnectionCtrl />
-    </template>
     <template #default="{ item }: { item: ConnectionCardListItem }">
       <button
         v-if="item.type === 'group'"
@@ -54,10 +52,10 @@ import { connectionCardLines, proxyChainDirection, showFullProxyChain } from '@/
 import { activeUuid } from '@/store/setup'
 import type { Connection } from '@/types'
 import { ChevronRightIcon } from '@heroicons/vue/24/outline'
+import { useMediaQuery } from '@vueuse/core'
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import VirtualScroller from '../common/VirtualScroller.vue'
-import ConnectionCtrl from '../controls/ConnectionCtrl.tsx'
 import ConnectionCard from './ConnectionCard'
 
 type ConnectionCardGroupItem = {
@@ -152,7 +150,8 @@ watch(groups, (nextGroups) => syncConnectionCardGroupIds(nextGroups.map((group) 
 })
 
 const getItemKey = (item: unknown) => (item as ConnectionCardListItem).id
-const size = computed(() => {
-  return connectionCardLines.value.length * 28 + 12
-})
+const stackedActions = useMediaQuery('(max-width: 430px) and (pointer: coarse)')
+const size = computed(() =>
+  Math.max(24 + 24 * connectionCardLines.value.length, stackedActions.value ? 114 : 68),
+)
 </script>

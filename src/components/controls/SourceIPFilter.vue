@@ -1,6 +1,7 @@
 <template>
   <SelectInput
     class="select select-sm"
+    :aria-label="$t('sourceIP')"
     v-model="sourceIPFilter"
     :options="[{ value: null, label: $t('all') }, ...sourceIPOpts]"
   />

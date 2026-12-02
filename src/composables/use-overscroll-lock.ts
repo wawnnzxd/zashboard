@@ -66,15 +66,26 @@ export const useOverscrollLock = () => {
   watchEffect((onCleanup) => {
     if (!disablePullToRefresh.value || !supportsTouch) return
 
+    const root = document.documentElement
+    if (CSS.supports('overscroll-behavior-y', 'none')) {
+      const previous = root.style.overscrollBehaviorY
+      root.style.overscrollBehaviorY = 'none'
+      onCleanup(() => {
+        root.style.overscrollBehaviorY = previous
+      })
+      return
+    }
+
     const body = document.body
+    const { overscrollBehavior, overflow } = body.style
     body.style.overscrollBehavior = 'none'
     body.style.overflow = 'hidden'
     document.addEventListener('touchstart', onTouchStart, { passive: true })
     document.addEventListener('touchmove', onTouchMove, { passive: false })
 
     onCleanup(() => {
-      body.style.overscrollBehavior = ''
-      body.style.overflow = ''
+      body.style.overscrollBehavior = overscrollBehavior
+      body.style.overflow = overflow
       document.removeEventListener('touchstart', onTouchStart)
       document.removeEventListener('touchmove', onTouchMove)
     })

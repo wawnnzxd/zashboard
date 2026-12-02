@@ -1,15 +1,8 @@
 <template>
-  <div
-    class="relative flex size-full flex-col overflow-hidden"
-    :style="!isConnectionCard && padding"
-  >
-    <template v-if="isConnectionCard">
-      <ConnectionCardList />
-    </template>
-    <template v-else>
-      <ConnectionCtrl />
-      <ConnectionTable />
-    </template>
+  <div class="relative flex size-full min-h-0 flex-col overflow-hidden">
+    <ConnectionCtrl />
+    <ConnectionCardList v-if="isConnectionCard" />
+    <ConnectionTable v-else />
     <ConnectionDetails />
   </div>
 </template>
@@ -20,16 +13,10 @@ import ConnectionCardList from '@/components/connections/ConnectionCardList.vue'
 import ConnectionDetails from '@/components/connections/ConnectionDetails.vue'
 import ConnectionTable from '@/components/connections/ConnectionTable.vue'
 import ConnectionCtrl from '@/components/controls/ConnectionCtrl.tsx'
-import { usePaddingForViews } from '@/composables/use-padding-for-views'
 import { CONNECTIONS_TABLE_ACCESSOR_KEY } from '@/constant'
 import { connectionCardGroupKey } from '@/store/connections'
 import { connectionCardLines, connectionTableColumns, isConnectionCard } from '@/store/settings'
 import { computed, onScopeDispose, watch } from 'vue'
-
-const { padding } = usePaddingForViews({
-  offsetTop: 0,
-  offsetBottom: 0,
-})
 
 const isGeoIPVisible = computed(() =>
   isConnectionCard.value

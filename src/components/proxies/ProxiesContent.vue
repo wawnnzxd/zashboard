@@ -263,7 +263,7 @@ onBeforeUnmount(cancelCorrect)
           :name="node"
           :group-name="name"
           :active="node === now"
-          @click.stop="name && handlerProxySelect(name, node)"
+          @select="name && handlerProxySelect(name, node)"
         />
       </div>
       <div :style="{ height: `${bottomSpacer}px` }" />

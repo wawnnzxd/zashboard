@@ -90,6 +90,7 @@ export default defineComponent({
       const upgradeAllIcon = rulesTabShow.value === RULE_TAB_TYPE.PROVIDER && (
         <button
           class="btn btn-circle btn-sm"
+          aria-label={t('refresh')}
           onClick={handlerClickUpgradeAllProviders}
         >
           <ArrowPathIcon class={['h-4 w-4', isUpgrading.value && 'animate-spin']} />
@@ -111,6 +112,7 @@ export default defineComponent({
         <>
           <button
             class={'btn btn-circle btn-sm'}
+            aria-label={t('ruleSettings')}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />

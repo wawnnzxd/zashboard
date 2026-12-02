@@ -1,8 +1,16 @@
 <template>
-  <div
+  <component
+    :is="interactive ? 'button' : 'span'"
+    :type="interactive ? 'button' : undefined"
+    :aria-label="
+      interactive
+        ? `${$t('testLatency')} · ${name || ''}${latency > 0 ? ` · ${latency} ms` : ''}`
+        : undefined
+    "
     :class="[
       'latency-tag bg-base-100 h-5 w-10 rounded-xl text-xs select-none md:hover:shadow-sm',
       color,
+      interactive && 'latency-action',
     ]"
     @mouseenter="handlerHistoryTip"
   >
@@ -23,7 +31,7 @@
         {{ latency }}
       </div>
     </Transition>
-  </div>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -69,6 +77,7 @@ const handlerHistoryTip = (e: Event) => {
 const props = defineProps<{
   name?: string
   loading?: boolean
+  interactive?: boolean
   groupName?: string
 }>()
 const latencyRef = ref<HTMLElement | null>(null)

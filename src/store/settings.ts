@@ -29,6 +29,7 @@ import {
 } from '@/constant'
 import { getMinCardWidth, isMiddleScreen, isPreferredDark } from '@/helper/utils'
 import type { SourceIPLabel } from '@/types'
+import { useMediaQuery } from '@vueuse/core'
 import { computed } from 'vue'
 
 /**
@@ -196,7 +197,7 @@ export const language = useStorage<LANG>(
     ? (navigator.language as LANG)
     : LANG.EN_US,
 )
-export const isSidebarCollapsedConfig = useStorage('config/is-sidebar-collapsed', true)
+export const isSidebarCollapsedConfig = useStorage('config/is-sidebar-collapsed', false)
 export const isSidebarCollapsed = computed({
   get: () => {
     if (isMiddleScreen.value) {
@@ -237,7 +238,7 @@ export const swipeInTabs = useStorage('config/swipe-in-tabs', false)
 export const disablePullToRefresh = useStorage('config/disable-pull-to-refresh', true)
 export const displayAllFeatures = useStorage('config/display-all-features', false)
 export const blurIntensity = useStorage('config/blur-intensity', 10)
-export const scrollAnimationEffect = useStorage('config/scroll-animation-effect', true)
+export const scrollAnimationEffect = useStorage('config/scroll-animation-effect', false)
 export const IPInfoAPI = useStorage<IP_INFO_API>('config/geoip-info-api', IP_INFO_API.IPSB)
 if (IPInfoAPI.value === IP_INFO_API.IPIP) {
   IPInfoAPI.value = IP_INFO_API.IPSB
@@ -254,7 +255,7 @@ export const autoDisconnectIdleUDP = useStorage('config/auto-disconnect-idle-udp
 export const autoDisconnectIdleUDPTime = useStorage('config/auto-disconnect-idle-udp-time', 300)
 export const keyboardShortcuts = useStorage<Record<string, string>>('config/keyboard-shortcuts', {})
 
-export const splitOverviewPage = useStorage('config/split-overview-page', false)
+export const splitOverviewPage = useStorage('config/split-overview-page', true)
 export const autoIPCheck = useStorage('config/auto-ip-check', true)
 export const ipCheckPrimaryAPI = useStorage<IP_INFO_API>(
   'config/ip-check-primary-api',
@@ -405,6 +406,7 @@ export const connectionDisplayStyle = useStorage<CONNECTION_DISPLAY_STYLE>(
   'config/connection-display-style',
   CONNECTION_DISPLAY_STYLE.AUTO,
 )
+const useConnectionCardLayout = useMediaQuery('(max-width: 1023px)')
 export const isConnectionCard = computed(() => {
   if (connectionDisplayStyle.value === CONNECTION_DISPLAY_STYLE.CARD) {
     return true
@@ -412,7 +414,7 @@ export const isConnectionCard = computed(() => {
   if (connectionDisplayStyle.value === CONNECTION_DISPLAY_STYLE.TABLE) {
     return false
   }
-  return isMiddleScreen.value
+  return useConnectionCardLayout.value
 })
 export const proxyChainDirection = useStorage(
   'config/proxy-chain-direction',

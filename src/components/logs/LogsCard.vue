@@ -2,7 +2,7 @@
   <div class="hover:bg-base-200/40 flex flex-col gap-1 px-3 py-2.5 text-sm transition-colors">
     <div class="flex items-center gap-2">
       <span
-        class="text-base-content/40 text-xs tabular-nums"
+        class="text-xs text-[var(--workspace-muted)] tabular-nums"
         :style="{ minWidth: `${(seqWithPadding.length + 1) * 0.62}em` }"
       >
         {{ seqWithPadding }}
@@ -17,14 +17,14 @@
         />
       </span>
       <div class="flex-1"></div>
-      <span class="text-base-content/40 text-xs tabular-nums">
+      <span class="text-xs text-[var(--workspace-muted)] tabular-nums">
         <HighlightText
           :text="log.time"
           :filter="logFilter"
         />
       </span>
     </div>
-    <div class="w-full leading-snug break-words">
+    <div class="w-full leading-snug [overflow-wrap:anywhere]">
       <HighlightText
         :text="log.payload"
         :filter="logFilter"

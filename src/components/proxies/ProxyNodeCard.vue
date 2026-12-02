@@ -3,28 +3,27 @@
     :class="cardClass"
     @contextmenu.stop.prevent="handlerLatencyTest"
   >
-    <div
-      class="w-full flex-1 text-sm"
-      :class="truncateProxyName && 'truncate'"
+    <button
+      type="button"
+      class="proxy-node-select w-full min-w-0 flex-1 text-left text-sm"
+      :class="[
+        truncateProxyName && 'truncate',
+        active ? 'text-primary-content' : 'text-base-content',
+      ]"
+      :aria-pressed="Boolean(active)"
       @mouseenter="checkTruncation"
+      @click.stop="$emit('select')"
     >
       <ProxyIcon
         v-if="node?.icon"
         class="-mt-[2px] shrink-0 align-middle"
         :icon="node.icon"
         :fill="active ? 'fill-primary-content' : 'fill-base-content'"
-      /><span
-        v-if="active"
-        class="text-primary-content"
-        >{{ node.name }}</span
-      ><span
-        v-else
-        class="text-base-content"
-        >{{ node.name }}</span
-      >
-    </div>
+      />
+      <span>{{ node.name }}</span>
+    </button>
 
-    <div class="flex h-4 w-full items-center justify-between">
+    <div class="flex w-full min-w-0 items-center justify-between gap-1">
       <span
         :class="`truncate text-xs tracking-tight ${active ? 'text-primary-content' : 'text-base-content/60'}`"
         @mouseenter="checkTruncation"
@@ -32,6 +31,7 @@
         {{ typeDescription }}
       </span>
       <LatencyTag
+        interactive
         :class="[isSmallCard && 'h-4! w-8! rounded-md!', 'shrink-0']"
         :name="node.name"
         :loading="isLatencyTesting"
@@ -66,6 +66,8 @@ const props = defineProps<{
   groupName?: string
 }>()
 
+defineEmits<{ select: [] }>()
+
 const node = computed(() => proxyMap.value[props.name])
 const isLatencyTesting = ref(false)
 const typeFormatter = (type: string) => {
@@ -93,7 +95,7 @@ const latencyTipAnimationClass = computed(() =>
 )
 
 const cardClass = computed(() => [
-  'relative flex cursor-pointer flex-col items-start rounded-md hover:shadow-sm',
+  'workspace-proxy-node relative flex min-w-0 flex-col items-start rounded-lg',
   props.active
     ? 'proxy-active-card bg-primary/95 sm:hover:bg-primary'
     : 'bg-base-200 sm:hover:bg-base-300/50',

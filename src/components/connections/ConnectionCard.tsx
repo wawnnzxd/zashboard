@@ -27,11 +27,13 @@ import {
   ArrowRightCircleIcon,
   ArrowUpIcon,
   ArrowUpTrayIcon,
+  InformationCircleIcon,
   NoSymbolIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
 import { first, last } from 'lodash-es'
 import { computed, defineComponent } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { JSX } from 'vue/jsx-runtime'
 import HighlightText from '../common/HighlightText.vue'
 import ProxyName from '../proxies/ProxyName.vue'
@@ -43,6 +45,7 @@ type CardRenderContext = {
   chains: string[]
   filter: string
   direction: PROXY_CHAIN_DIRECTION | string
+  labels: { close: string; block: string }
   highlighted: (key: CONNECTIONS_TABLE_ACCESSOR_KEY) => JSX.Element
 }
 
@@ -175,7 +178,9 @@ const cardRenderers: Record<
 
     const closeButton = (
       <button
-        class="btn btn-circle btn-xs"
+        class="connection-card-control btn btn-circle btn-ghost btn-sm"
+        type="button"
+        aria-label={ctx.labels.close}
         onClick={(e) => {
           e.stopPropagation()
           disconnectById(ctx.conn.id).catch(notifyRequestError)
@@ -188,7 +193,9 @@ const cardRenderers: Record<
     if (getConnectionSmartBlock(ctx.conn) === 'normal') {
       const degradeButton = (
         <button
-          class="btn btn-circle btn-xs"
+          class="connection-card-control btn btn-circle btn-ghost btn-sm"
+          type="button"
+          aria-label={ctx.labels.block}
           onClick={(e) => {
             e.stopPropagation()
             blockConnectionById(ctx.conn.id).catch(notifyRequestError)
@@ -198,7 +205,7 @@ const cardRenderers: Record<
         </button>
       )
       return (
-        <div class="flex gap-1">
+        <div class="flex items-center gap-1">
           {degradeButton}
           {closeButton}
         </div>
@@ -217,16 +224,21 @@ export default defineComponent<{
   name: 'ConnectionCard',
   setup(props) {
     const { handlerInfo } = useConnections()
+    const { t } = useI18n()
+    const labels = computed(() => ({ close: t('close'), block: t('blockConnection') }))
 
     useBounceOnVisible()
 
     // Close 键的过滤按依赖缓存,不再每行每拍重跑;
     // 「已关闭」tab 全部行、「全部」tab 中已关闭的行,都不给关闭按钮(关不掉)
-    const linesWithClose = connectionCardLines
-    const linesWithoutClose = computed(() =>
-      connectionCardLines.value.map((line) =>
-        line.filter((key) => key !== CONNECTIONS_TABLE_ACCESSOR_KEY.Close),
-      ),
+    const closeKey = CONNECTIONS_TABLE_ACCESSOR_KEY.Close
+    const cardLines = computed(() =>
+      connectionCardLines.value
+        .map((line) => line.filter((key) => key !== closeKey))
+        .filter((line) => line.length),
+    )
+    const hasClose = computed(() =>
+      connectionCardLines.value.some((line) => line.includes(closeKey)),
     )
 
     return () => {
@@ -241,6 +253,7 @@ export default defineComponent<{
         chains: getConnectionChains(conn),
         filter: connectionFilter.value,
         direction: proxyChainDirection.value,
+        labels: labels.value,
         highlighted: (key) => (
           <HighlightText
             text={getConnectionDisplayValue(conn, key, displayOptions)}
@@ -252,18 +265,38 @@ export default defineComponent<{
       // 淡化只落在行上，保留根节点 bounce-in 的入场 opacity。
       const dimmed =
         isClosed && connectionTabShow.value === CONNECTION_TAB_TYPE.ALL && !showClosedOnly.value
-      const lines = isClosed ? linesWithoutClose.value : linesWithClose.value
+      const showClose = !isClosed && hasClose.value && can('connectionsClose')
 
       return (
         <div
-          class="text-base-content/65 flex cursor-pointer flex-col gap-1 px-3 py-2"
+          class={['connection-card-row', dimmed && 'opacity-70']}
+          data-connection-id={conn.id}
           onClick={() => handlerInfo(conn)}
         >
-          {lines.map((line) => (
-            <div class={['flex h-5 items-center gap-1 text-sm', dimmed ? 'opacity-60' : '']}>
-              {line.map((key) => cardRenderers[key](ctx))}
-            </div>
-          ))}
+          <div class="connection-card-lines">
+            {cardLines.value.map((line) => (
+              <div class="flex min-w-0 items-center gap-1 text-sm">
+                {line.map((key) => cardRenderers[key](ctx))}
+              </div>
+            ))}
+          </div>
+          <div class="connection-card-actions">
+            <button
+              type="button"
+              class="connection-card-control btn btn-circle btn-ghost btn-sm"
+              aria-label={t('connectionDetails')}
+              onClick={(event) => {
+                event.stopPropagation()
+                handlerInfo(conn)
+              }}
+            >
+              <InformationCircleIcon
+                class="size-4"
+                aria-hidden="true"
+              />
+            </button>
+            {showClose && cardRenderers[closeKey](ctx)}
+          </div>
         </div>
       )
     }

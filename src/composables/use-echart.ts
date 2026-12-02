@@ -1,7 +1,7 @@
 import { gatedComputed, useVisibilityGate } from '@/composables/use-visibility-gate'
 import { themeColorScheme, type ThemeColorScheme } from '@/helper/theme'
 import { isMiddleScreen } from '@/helper/utils'
-import { emoji, font } from '@/store/settings'
+import { emoji, font, theme } from '@/store/settings'
 import { useElementSize } from '@vueuse/core'
 import { BarChart, LineChart, SankeyChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
@@ -55,8 +55,29 @@ const CHART_COLOR_SCHEMES: Record<ThemeColorScheme, ChartTheme> = {
   },
 }
 
+const DESIRE_SERIES = {
+  light: {
+    seriesPrimary: '#00675e',
+    seriesPrimaryMuted: 'rgba(0, 103, 94, 0.06)',
+    seriesSecondary: '#355983',
+    seriesSecondaryMuted: 'rgba(53, 89, 131, 0.06)',
+  },
+  dark: {
+    seriesPrimary: '#77e2cc',
+    seriesPrimaryMuted: 'rgba(119, 226, 204, 0.05)',
+    seriesSecondary: '#a2c9fb',
+    seriesSecondaryMuted: 'rgba(162, 201, 251, 0.05)',
+  },
+}
+
+const getChartPalette = () => {
+  const scheme = themeColorScheme.value
+  const isDesire = theme.value === 'desire' || theme.value === 'desire-dark'
+  return { ...CHART_COLOR_SCHEMES[scheme], ...(isDesire ? DESIRE_SERIES[scheme] : {}) }
+}
+
 export const useChartTheme = (chartRef: ChartElementRef) => {
-  const colors = reactive<ChartTheme>({ ...CHART_COLOR_SCHEMES[themeColorScheme.value] })
+  const colors = reactive<ChartTheme>(getChartPalette())
   const fontFamily = ref('')
 
   const updateFont = () => {
@@ -65,7 +86,7 @@ export const useChartTheme = (chartRef: ChartElementRef) => {
   }
 
   onMounted(updateFont)
-  watch(themeColorScheme, (scheme) => Object.assign(colors, CHART_COLOR_SCHEMES[scheme]), {
+  watch([themeColorScheme, theme], () => Object.assign(colors, getChartPalette()), {
     flush: 'post',
   })
   watch([font, emoji], () => nextTick(updateFont))

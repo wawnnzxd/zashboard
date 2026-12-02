@@ -10,10 +10,25 @@
     >
       <div
         ref="headerRef"
-        class="collapse-motion-header relative cursor-pointer px-4 pt-4"
+        class="collapse-motion-header relative flex cursor-pointer items-start gap-1 px-4 pt-4"
         @click="showCollapse = !showCollapse"
       >
-        <slot name="title" />
+        <div class="min-w-0 flex-1">
+          <slot name="title" />
+        </div>
+        <button
+          v-if="!forceOpen"
+          type="button"
+          class="proxy-group-toggle"
+          :aria-expanded="showCollapse"
+          :aria-label="name"
+          @click.stop="showCollapse = !showCollapse"
+        >
+          <ChevronDownIcon
+            class="size-4"
+            aria-hidden="true"
+          />
+        </button>
       </div>
       <div
         ref="bodyRef"
@@ -44,6 +59,7 @@
 import { useCollapseMotion } from '@/composables/use-collapse-motion'
 import { PROXIES_PARENT_CLASS } from '@/helper/utils'
 import { collapseGroupMap } from '@/store/settings'
+import { ChevronDownIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
 const props = defineProps<{

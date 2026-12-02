@@ -4,10 +4,10 @@
       :name="name"
       :icon-size="proxyGroupIconSize"
       :icon-margin="proxyGroupIconMargin"
-      class="text-base-content"
+      class="text-base-content font-semibold"
     />
     <span
-      class="text-base-content/40 min-w-0 flex-1 truncate text-[11px] tracking-wider uppercase tabular-nums"
+      class="min-w-0 flex-1 truncate text-xs tracking-wider text-[var(--workspace-muted)] uppercase tabular-nums"
       @mouseenter="checkTruncation"
     >
       {{ proxyGroup.type }} · {{ proxiesCount }}
@@ -20,6 +20,7 @@
       @toggle="handlerGroupToggle"
     />
     <LatencyTag
+      interactive
       :class="twMerge('bg-base-200/40 hover:bg-base-200/70')"
       :loading="isLatencyTesting"
       :name="proxyGroup.now"
@@ -31,7 +32,7 @@
     <div class="flex flex-1 items-center gap-2 truncate text-sm">
       <ProxyGroupNow :name="name" />
     </div>
-    <div class="text-base-content/40 min-w-12 shrink-0 text-right text-xs tabular-nums">
+    <div class="min-w-12 shrink-0 text-right text-xs text-[var(--workspace-muted)] tabular-nums">
       {{ prettyBytesHelper(downloadTotal) }}/s
     </div>
   </div>

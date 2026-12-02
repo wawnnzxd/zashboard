@@ -10,6 +10,7 @@
         type="search"
         class="min-w-0 flex-1"
         :placeholder="$t('searchSettings')"
+        :aria-label="$t('searchSettings')"
         role="combobox"
         aria-autocomplete="list"
         :aria-expanded="showResults"

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-3">
+  <div class="backend-form flex flex-col gap-3">
     <div class="flex flex-col gap-1">
       <label class="text-sm">{{ $t('backendType') }}</label>
       <SegmentedControl
@@ -10,10 +10,16 @@
       />
     </div>
 
-    <div class="flex gap-2">
-      <div class="flex w-24 flex-none flex-col gap-1">
-        <label class="text-sm">{{ $t('protocol') }}</label>
+    <div class="backend-form-address">
+      <div class="backend-form-protocol flex min-w-0 flex-col gap-1">
+        <label
+          :for="formId + 'protocol'"
+          class="text-sm"
+          >{{ $t('protocol') }}</label
+        >
         <SelectInput
+          :id="formId + 'protocol'"
+          :aria-label="$t('protocol')"
           class="select select-sm w-full"
           v-model="model.protocol"
           :options="[
@@ -22,20 +28,30 @@
           ]"
         />
       </div>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <label class="text-sm">{{ $t('host') }}</label>
+      <div class="backend-form-host flex min-w-0 flex-col gap-1">
+        <label
+          :for="formId + 'host'"
+          class="text-sm"
+          >{{ $t('host') }}</label
+        >
         <TextInput
           class="w-full"
           name="username"
           autocomplete="username"
+          :input-id="formId + 'host'"
           v-model="model.host"
           placeholder="127.0.0.1"
         />
       </div>
-      <div class="flex w-20 flex-none flex-col gap-1">
-        <label class="text-sm">{{ $t('port') }}</label>
+      <div class="backend-form-port flex min-w-0 flex-col gap-1">
+        <label
+          :for="formId + 'port'"
+          class="text-sm"
+          >{{ $t('port') }}</label
+        >
         <TextInput
           class="w-full"
+          :input-id="formId + 'port'"
           v-model="model.port"
           placeholder="9090"
         />
@@ -43,7 +59,10 @@
     </div>
 
     <div class="flex flex-col gap-1">
-      <label class="flex items-center gap-1 text-sm">
+      <label
+        :for="formId + 'secondaryPath'"
+        class="flex items-center gap-1 text-sm"
+      >
         <span>{{ $t('secondaryPath') }} ({{ $t('optional') }})</span>
         <span
           class="tooltip flex-none"
@@ -54,13 +73,19 @@
       </label>
       <TextInput
         class="w-full"
+        :input-id="formId + 'secondaryPath'"
         v-model="model.secondaryPath"
       />
     </div>
     <div class="flex flex-col gap-1">
-      <label class="text-sm">{{ $t('label') }}</label>
+      <label
+        :for="formId + 'label'"
+        class="text-sm"
+        >{{ $t('label') }}</label
+      >
       <TextInput
         class="w-full"
+        :input-id="formId + 'label'"
         v-model="model.label"
       />
     </div>
@@ -69,16 +94,26 @@
       v-if="isPasswordMode"
       class="flex flex-col gap-1"
     >
-      <label class="text-sm">{{ $t('username') }}</label>
+      <label
+        :for="formId + 'username'"
+        class="text-sm"
+        >{{ $t('username') }}</label
+      >
       <TextInput
         class="w-full"
+        :input-id="formId + 'username'"
         v-model="username"
       />
     </div>
 
     <div class="flex flex-col gap-1">
-      <label class="text-sm">{{ isDae && !isPasswordMode ? $t('token') : $t('password') }}</label>
+      <label
+        :for="formId + 'password'"
+        class="text-sm"
+        >{{ isDae && !isPasswordMode ? $t('token') : $t('password') }}</label
+      >
       <input
+        :id="formId + 'password'"
         type="password"
         class="input input-sm w-full"
         autocomplete="current-password"
@@ -102,8 +137,9 @@ import { fetchDaeDiscovery } from '@/api/dae-auth'
 import type { Backend, BackendType, DaeAuthMode } from '@/types'
 import { QuestionMarkCircleIcon } from '@heroicons/vue/24/outline'
 import { watchDebounced } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 
+const formId = useId()
 const model = defineModel<Omit<Backend, 'uuid'>>({ required: true })
 
 const backendTypeOptions = [
